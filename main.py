@@ -55,6 +55,16 @@ def gate_failures(text):
         )
     if "\n" in text or "\r" in text:
         failures.append("entry must be exactly one line")
+    # Second pass, after running the entry and re-reading the brief's
+    # "one sentence" gate: one line is not enough on its own, so also
+    # prove a single terminal full stop and no sentence terminator
+    # hiding mid-line, and no doubled spaces from joining the beats.
+    if not text.endswith("."):
+        failures.append("entry must end with a full stop")
+    if any(mark in text[:-1] for mark in ".!?"):
+        failures.append("entry must be exactly one sentence")
+    if "  " in text:
+        failures.append("entry must use single spaces")
     try:
         text.encode("utf-8")
     except UnicodeEncodeError:
